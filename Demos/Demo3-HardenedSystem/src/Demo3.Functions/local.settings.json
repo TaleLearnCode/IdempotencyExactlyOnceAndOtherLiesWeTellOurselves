@@ -1,0 +1,17 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "ServiceBusConnection": "Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;",
+    "DemoQueue": "demo3-ship-commands",
+    "CosmosConnection": "AccountEndpoint=http://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==;",
+    "CosmosDatabase": "demo3",
+    "CosmosContainer": "order-workflow",
+    "CarrierBaseUrl": "http://localhost:7203",
+    "DemoEventSink": "http://localhost:7303/api/events"
+  },
+  "Host": {
+    "LocalHttpPort": 7103
+  }
+}

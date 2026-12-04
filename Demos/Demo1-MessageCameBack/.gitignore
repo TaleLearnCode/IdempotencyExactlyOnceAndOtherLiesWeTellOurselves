@@ -1,0 +1,2 @@
+# Optional machine-specific overrides for the console (the emulator defaults are committed on purpose)
+appsettings.local.json

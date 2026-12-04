@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="SOLUTION-GUIDE.md" />
+    <File Path="DEMO-SCRIPT.md" />
+    <File Path="FACILITATOR-GUIDE.md" />
+    <File Path="Start-Demo.ps1" />
+    <File Path="emulator/servicebus-entities.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Demo3.Shared/Demo3.Shared.csproj" />
+    <Project Path="src/Demo3.Functions/Demo3.Functions.csproj" />
+    <Project Path="src/Demo3.CarrierApi/Demo3.CarrierApi.csproj" />
+    <Project Path="src/Demo3.Web/Demo3.Web.csproj" />
+  </Folder>
+</Solution>

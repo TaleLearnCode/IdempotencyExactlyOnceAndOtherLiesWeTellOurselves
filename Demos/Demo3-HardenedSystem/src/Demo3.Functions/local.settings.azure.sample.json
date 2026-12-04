@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "ServiceBusConnection": "<azure-service-bus-connection-string>",
+    "DemoQueue": "demo3-ship-commands",
+    "CosmosConnection": "<azure-cosmos-connection-string>",
+    "CosmosDatabase": "demo3",
+    "CosmosContainer": "order-workflow",
+    "CarrierBaseUrl": "http://localhost:7203",
+    "DemoEventSink": "http://localhost:7303/api/events"
+  }
+}

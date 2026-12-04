@@ -1,0 +1,72 @@
+# Shared local emulators for ALL demos in this folder.
+#
+#   Service Bus emulator  amqp://localhost:5672        health http://localhost:5300/health
+#                         Containers are in profile "servicebus": only started if nothing listens on 5672, so an
+#                         emulator you already run (e.g. from the installer repo) takes precedence. In that case
+#                         install the presentation Config.json into it: scripts/Install-ServiceBusConfig.ps1.
+#   Cosmos DB emulator    OPTIONAL container (profile "cosmos"): http://localhost:8081, Data Explorer :1234.
+#                         Only started if nothing is listening on 8081, so the Windows Cosmos DB Emulator
+#                         (https://localhost:8081) takes precedence when it is running.
+#   Azurite (optional)    blob/queue/table 10000-10002 (only started if nothing is listening on 10000)
+#
+# Start with ./Start-Emulators.ps1 (it regenerates the Service Bus Config.json first).
+# See EMULATORS.md for details, limits and troubleshooting.
+
+name: idempotency-demos
+
+services:
+  sqlserver:
+    # Backing store required by the Service Bus emulator. Not published to the host on purpose.
+    # Azure SQL Edge (same image the official installer uses) is multi-arch, so it runs natively on ARM64. The x64-only
+    # mssql/server image fails to start under emulation on Windows on ARM (see EMULATORS.md).
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    container_name: idem-sqlserver
+    profiles: [servicebus]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Demo-Passw0rd-123!}"
+    networks: [emulators]
+
+  servicebus:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
+    container_name: idem-servicebus
+    profiles: [servicebus]
+    depends_on: [sqlserver]
+    environment:
+      ACCEPT_EULA: "Y"
+      SQL_SERVER: sqlserver
+      SQL_WAIT_INTERVAL: "15"   # seconds to wait for SQL to accept connections before the emulator starts
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Demo-Passw0rd-123!}"
+    ports:
+      - "5672:5672"   # AMQP
+      - "5300:5300"   # health
+    volumes:
+      # Generated from Demo*/emulator/servicebus-entities.json by scripts/Update-ServiceBusConfig.ps1
+      - ./emulators/servicebus/Config.json:/ServiceBus_Emulator/ConfigFiles/Config.json
+    networks: [emulators]
+
+  cosmos:
+    # Linux ("vNext") Cosmos DB emulator, for machines without the Windows emulator. Gateway mode only, data is in
+    # memory (lost on restart). Serves plain HTTP by default: use http://localhost:8081/ in the connection strings.
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview
+    container_name: idem-cosmos
+    profiles: [cosmos]
+    ports:
+      - "8081:8081"   # NoSQL API (gateway)
+      - "1234:1234"   # Data Explorer
+    networks: [emulators]
+
+  azurite:
+    # Storage emulator for AzureWebJobsStorage. Only used when the "azurite" profile is enabled.
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: idem-azurite
+    profiles: [azurite]
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --skipApiVersionCheck --loose
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    networks: [emulators]
+
+networks:
+  emulators: {}

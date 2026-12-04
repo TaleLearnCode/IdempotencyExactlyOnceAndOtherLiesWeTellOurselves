@@ -1,0 +1,2 @@
+# Optional machine-specific overrides (the local defaults are committed on purpose)
+appsettings.local.json

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo 3 · The Hardened System</title>
+  <link rel="stylesheet" href="app.css">
+  <script>
+    // Apply the saved theme before first paint (falls back to the OS setting).
+    (function () {
+      try {
+        var t = localStorage.getItem('demo3-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { }
+    })();
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Northstar Parts · Order <span id="order-id">NS-10482</span></span>
+      <h1>The hardened system</h1>
+    </div>
+
+    <ul class="status" id="status" aria-label="Environment status">
+      <li class="pill" data-key="serviceBus"><span class="dot"></span>Service Bus</li>
+      <li class="pill" data-key="cosmos"><span class="dot"></span>Cosmos DB</li>
+      <li class="pill" data-key="functionHost"><span class="dot"></span>Function host</li>
+      <li class="pill" data-key="carrier"><span class="dot"></span>Carrier API</li>
+      <li class="pill" data-key="feed"><span class="dot"></span>Live feed</li>
+    </ul>
+
+    <button id="theme" class="icon-btn" type="button" aria-label="Switch colour theme" title="Theme: system">
+      <svg class="ic ic-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      <svg class="ic ic-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="ic ic-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="card controls" aria-label="Demo controls">
+      <div class="buttons">
+        <button id="btn-reset" class="btn" type="button"><span class="num">1</span><span class="label">Reset order</span><kbd>R</kbd></button>
+        <button id="btn-a" class="btn primary" type="button"><span class="num">A</span><span class="label">Redeliver it</span><kbd>A</kbd></button>
+        <button id="btn-b" class="btn primary" type="button"><span class="num">B</span><span class="label">Send it twice</span><kbd>B</kbd></button>
+        <button id="btn-c" class="btn primary" type="button"><span class="num">C</span><span class="label">Send old state</span><kbd>C</kbd></button>
+        <button id="btn-d" class="btn ghost" type="button"><span class="num">D</span><span class="label">Replay carrier call</span><kbd>D</kbd></button>
+      </div>
+      <p id="cue" class="cue" aria-live="polite"></p>
+    </section>
+
+    <section class="card stage" aria-label="Hardened message flow">
+      <svg id="flow" viewBox="0 0 1000 400" role="img" aria-label="Operator sends a command to Service Bus. The Function makes one atomic decision in a single Cosmos DB partition holding the order, inbox, outbox and audit records. An outbox relay then calls the carrier with an idempotency key.">
+        <text id="op-label" class="op-label" x="10" y="38"> </text>
+
+        <!-- links -->
+        <path id="pA" class="link" d="M120 200 L150 200"/>
+        <path id="pB" class="link" d="M270 200 L300 200"/>
+        <path id="pC" class="link" d="M430 200 L470 200"/>
+        <path id="pR" class="link dash" d="M773 261 C 815 261, 812 200, 850 200"/>
+        <path id="pE" class="link dash" d="M365 260 C 365 335, 210 335, 210 260"/>
+        <text class="t-link" x="288" y="338" text-anchor="middle">redeliver ↻</text>
+        <text class="t-link" x="815" y="296" text-anchor="middle">relay</text>
+        <g id="x-mark" class="x-mark" transform="translate(288 312)"><circle r="14"/><path d="M-6 -6L6 6M6 -6L-6 6"/></g>
+
+        <!-- operator -->
+        <g id="n-operator" class="node operator">
+          <rect class="body" x="10" y="140" width="110" height="120" rx="18"/>
+          <g class="glyph" transform="translate(65 180)"><rect x="-22" y="-14" width="44" height="28" rx="4"/><path d="M-10 20h20M0 14v6"/></g>
+          <text class="t-title" x="65" y="236" text-anchor="middle">Operator</text>
+        </g>
+
+        <!-- service bus -->
+        <g id="n-queue" class="node transport">
+          <rect class="body" x="150" y="140" width="120" height="120" rx="18"/>
+          <g class="slots" transform="translate(173 164)">
+            <rect id="slot0" class="slot" x="0" y="0" width="22" height="22" rx="4"/>
+            <rect id="slot1" class="slot" x="26" y="0" width="22" height="22" rx="4"/>
+            <rect id="slot2" class="slot" x="52" y="0" width="22" height="22" rx="4"/>
+          </g>
+          <text class="t-title" x="210" y="214" text-anchor="middle">Service Bus</text>
+          <text id="queue-sub" class="t-sub" x="210" y="238" text-anchor="middle">queue empty</text>
+        </g>
+
+        <!-- function -->
+        <g id="n-function" class="node exec">
+          <rect class="body" x="300" y="140" width="130" height="120" rx="18"/>
+          <path class="bolt" d="M365 158 L349 186 L362 186 L355 210 L375 180 L362 180 z"/>
+          <text class="t-title" x="365" y="232" text-anchor="middle">Function</text>
+          <text class="t-sub" x="365" y="250" text-anchor="middle">decides</text>
+        </g>
+
+        <!-- the transaction boundary -->
+        <g id="n-partition" class="partition">
+          <rect class="box" x="470" y="90" width="310" height="220" rx="22"/>
+          <text class="t-part" x="625" y="118" text-anchor="middle">Cosmos DB · one partition</text>
+          <text class="t-sub" x="625" y="136" text-anchor="middle">one atomic commit</text>
+
+          <g id="c-order" class="chip" transform="translate(487 150)">
+            <rect width="135" height="62" rx="12"/><text class="c-title" x="12" y="22">Order</text><text id="v-order" class="c-val" x="12" y="48">–</text>
+          </g>
+          <g id="c-inbox" class="chip" transform="translate(638 150)">
+            <rect width="135" height="62" rx="12"/><text class="c-title" x="12" y="22">Inbox</text><text id="v-inbox" class="c-val" x="12" y="48">–</text>
+          </g>
+          <g id="c-audit" class="chip" transform="translate(487 230)">
+            <rect width="135" height="62" rx="12"/><text class="c-title" x="12" y="22">Audit</text><text id="v-audit" class="c-val" x="12" y="48">–</text>
+          </g>
+          <g id="c-outbox" class="chip" transform="translate(638 230)">
+            <rect width="135" height="62" rx="12"/><text class="c-title" x="12" y="22">Outbox</text><text id="v-outbox" class="c-val" x="12" y="48">–</text>
+          </g>
+        </g>
+
+        <!-- carrier -->
+        <g id="n-carrier" class="node exec">
+          <rect class="body" x="850" y="140" width="140" height="120" rx="18"/>
+          <g class="glyph" transform="translate(920 178)"><rect x="-20" y="-16" width="40" height="32" rx="4"/><path d="M-20 -4h40M-10 8h12"/></g>
+          <text class="t-title" x="920" y="224" text-anchor="middle">Carrier</text>
+          <text id="carrier-sub" class="t-sub" x="920" y="244" text-anchor="middle">no labels</text>
+        </g>
+
+        <!-- decision banner -->
+        <g id="banner" class="banner" transform="translate(330 350)" opacity="0">
+          <rect x="0" y="0" width="440" height="42" rx="21"/>
+          <text id="banner-text" x="220" y="22" text-anchor="middle">DECISION</text>
+        </g>
+
+        <!-- message token + delivery badge -->
+        <g id="token" class="token" transform="translate(65 200)" opacity="0">
+          <circle r="17"/>
+          <path d="M-8 -4h16v9h-16z M-8 -4l8 6l8 -6"/>
+        </g>
+        <g id="dc-badge" class="dc-badge" transform="translate(365 112)" opacity="0">
+          <rect x="-75" y="-18" width="150" height="40" rx="14"/>
+          <text id="dc-text" x="0" y="-2" text-anchor="middle">deliveryCount 1</text>
+          <text id="dc-msg" class="dc-sub" x="0" y="14" text-anchor="middle">messageId …</text>
+        </g>
+      </svg>
+    </section>
+
+    <aside class="side">
+      <section class="card score" id="score-card" aria-label="Scoreboard">
+        <h2>Business state</h2>
+        <div class="tiles">
+          <div class="tile"><span class="k">Reserved</span><span class="v" id="sc-reserved">–</span></div>
+          <div class="tile"><span class="k">Labels</span><span class="v" id="sc-labels">–</span></div>
+          <div class="tile"><span class="k">Order version</span><span class="v" id="sc-version">–</span></div>
+          <div class="tile soft"><span class="k">Duplicates absorbed</span><span class="v" id="sc-dups">–</span></div>
+          <div class="tile soft"><span class="k">Stale rejected</span><span class="v" id="sc-stale">–</span></div>
+          <div class="tile corrupt" id="tile-corrupt"><span class="k">Corruption</span><span class="v" id="sc-corrupt">–</span></div>
+        </div>
+      </section>
+
+      <section class="card records" aria-label="Stored records">
+        <h2>Inbox</h2>
+        <ul id="inbox-list" class="rec-list"><li class="empty">Empty.</li></ul>
+        <h2 class="sub">Outbox</h2>
+        <ul id="outbox-list" class="rec-list"><li class="empty">Empty.</li></ul>
+      </section>
+
+      <section class="card debrief" id="debrief" aria-label="Debrief" hidden>
+        <ul>
+          <li><span class="ck">✓</span>We had duplicates.</li>
+          <li><span class="ck">✓</span>We had retries, redelivery and stale work.</li>
+          <li><span class="ck">✓</span>We did not have duplicate business state.</li>
+        </ul>
+        <p class="verdict good">Corruption didn't happen.</p>
+      </section>
+    </aside>
+
+    <section class="terminal" aria-label="Event log">
+      <div class="term-head">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span class="term-title">demo3 · live event log</span>
+        <button id="btn-clear" class="term-btn" type="button">Clear <kbd>L</kbd></button>
+      </div>
+      <div id="term" class="term-body" role="log" aria-live="off"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
