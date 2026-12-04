@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Lab.Web": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:7403",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "2.0",
+  "logging": {
+    "logLevel": {
+      "default": "Information",
+      "Host.Results": "Warning",
+      "Azure.Core": "Warning",
+      "Azure.Messaging.ServiceBus": "Warning"
+    }
+  },
+  "extensions": {
+    "serviceBus": {
+      "autoCompleteMessages": false,
+      "maxConcurrentCalls": 1
+    }
+  }
+}

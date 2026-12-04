@@ -1,0 +1,9 @@
+# Machine-specific overrides (the emulator defaults are committed on purpose)
+appsettings.local.json
+bin/
+obj/
+.vs/
+.azurite/
+
+# Get-Hint.ps1 progress (per attendee)
+.hint-progress.json

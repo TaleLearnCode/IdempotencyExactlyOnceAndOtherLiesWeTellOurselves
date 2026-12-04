@@ -1,0 +1,33 @@
+diff --git start/Lab.Functions/OrderDecider.cs solution/Lab.Functions/OrderDecider.cs
+--- start/Lab.Functions/OrderDecider.cs
++++ solution/Lab.Functions/OrderDecider.cs
+@@ -69,8 +69,12 @@ public sealed class OrderDecider(CosmosClient cosmos)
+                 order.UpdatedAt = DateTimeOffset.UtcNow;
+                 batch.ReplaceItem(order.Id, order, new TransactionalBatchItemRequestOptions { IfMatchEtag = read.ETag });
+ 
+-                // TODO Lab 3.1: Record the carrier call that must happen next: an outbox record, in this same batch.
+-                //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 3
++                batch.CreateItem(new OutboxRecord
++                {
++                    Id = $"outbox:{command.OperationId}",
++                    OrderId = command.OrderId,
++                    OperationId = command.OperationId
++                });
+             }
+ 
+             batch.CreateItem(Inbox(command, outcome, messageId, versionBefore, versionAfter));
+diff --git start/Lab.Functions/OutboxRelay.cs solution/Lab.Functions/OutboxRelay.cs
+--- start/Lab.Functions/OutboxRelay.cs
++++ solution/Lab.Functions/OutboxRelay.cs
+@@ -65,9 +65,8 @@ public sealed class OutboxRelay(CosmosClient cosmos, LabEventSink sink, ILogger<
+             };
+             request.Headers.Add(LabDefaults.RequestIdHeader, Guid.NewGuid().ToString("N")[..8]);
+ 
+-            // TODO Lab 3.2: Send an Idempotency-Key derived from the operation, the same on every attempt.
+-            //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 3
+-            string? key = null;
++            var key = record.OperationId;
++            request.Headers.Add(LabDefaults.IdempotencyKeyHeader, key);
+ 
+             record.Attempts += 1;
+             Log("relay-publish", "info",

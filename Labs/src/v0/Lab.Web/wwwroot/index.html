@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar Parts - Lab</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Northstar Parts <span class="muted">/ hands-on lab</span></h1>
+      <div class="muted">Order <strong id="orderId">NS-10482</strong> &middot; queue <code id="queueName">lab-ship-commands</code></div>
+    </div>
+    <div class="pills" id="pills">
+      <span class="pill" data-key="serviceBus">Service Bus</span>
+      <span class="pill" data-key="cosmos">Cosmos DB</span>
+      <span class="pill" data-key="functionHost">Function host</span>
+      <span class="pill" data-key="carrier">Carrier</span>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <button id="btnReset" class="secondary"><kbd>R</kbd> Reset</button>
+    <button id="btnClean"><kbd>1</kbd> Send order (clean)</button>
+    <button id="btnAbandon" class="danger"><kbd>2</kbd> Send + abandon after reserve</button>
+    <button id="btnStall" class="danger"><kbd>3</kbd> Send + carrier stalls</button>
+    <span id="toast" class="toast" aria-live="polite"></span>
+  </section>
+
+  <main>
+    <section class="card" id="orderCard">
+      <h2>Order in Cosmos DB <span class="muted">what is actually stored</span></h2>
+      <div id="orderEmpty" class="empty">No order yet. Press <kbd>R</kbd> to reset.</div>
+      <div id="orderBody" hidden>
+        <dl class="facts">
+          <div><dt>Requested</dt><dd id="requested">-</dd></div>
+          <div><dt>Reserved</dt><dd id="reserved" class="big">-</dd></div>
+          <div><dt>Faults fired</dt><dd id="faults">-</dd></div>
+          <div><dt>Updated</dt><dd id="updated">-</dd></div>
+        </dl>
+        <div id="orderBanner" class="banner" hidden></div>
+        <table>
+          <thead><tr><th>#</th><th>Delivery</th><th>Invocation</th><th>Outcome</th></tr></thead>
+          <tbody id="attempts"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="labelsCard">
+      <h2>Labels at the carrier <span class="muted">what the outside world holds</span></h2>
+      <div id="labelsEmpty" class="empty">No labels.</div>
+      <div id="labelsBanner" class="banner" hidden></div>
+      <ul id="labels" class="labels"></ul>
+    </section>
+  </main>
+
+  <section class="card">
+    <h2>Live log <span class="muted">Function, carrier and operator</span></h2>
+    <div id="log" class="log" role="log"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

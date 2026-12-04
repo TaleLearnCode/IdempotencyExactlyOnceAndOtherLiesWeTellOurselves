@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar Parts - Lab</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Northstar Parts <span class="muted">/ hands-on lab <span id="version"></span></span></h1>
+      <div class="muted">Order <strong id="orderId">NS-10482</strong> &middot; queue <code id="queueName">lab-ship-commands</code></div>
+    </div>
+    <div class="pills" id="pills">
+      <span class="pill" data-key="serviceBus">Service Bus</span>
+      <span class="pill" data-key="cosmos">Cosmos DB</span>
+      <span class="pill" data-key="functionHost">Function host</span>
+      <span class="pill" data-key="carrier">Carrier</span>
+    </div>
+  </header>
+
+  <section class="toolbar" id="toolbar">
+    <span id="toast" class="toast" aria-live="polite"></span>
+  </section>
+
+  <main>
+    <section class="card" id="orderCard">
+      <h2>Order in Cosmos DB <span class="muted">what is actually stored</span></h2>
+      <div id="orderEmpty" class="empty">No order yet. Press <kbd>R</kbd> to reset.</div>
+      <div id="orderBody" hidden>
+        <dl class="facts five">
+          <div><dt>Requested</dt><dd id="requested">-</dd></div>
+          <div><dt>Reserved</dt><dd id="reserved" class="big">-</dd></div>
+          <div><dt>Version</dt><dd id="orderVersion">-</dd></div>
+          <div><dt>Label</dt><dd id="orderLabel">-</dd></div>
+          <div><dt>Updated</dt><dd id="updated">-</dd></div>
+        </dl>
+        <div id="orderBanner" class="banner" hidden></div>
+        <div class="subhead">Decisions (audit)</div>
+        <table>
+          <thead><tr><th>#</th><th>Decision</th><th>Operation</th><th>Delivery</th><th>Message</th><th>Version</th></tr></thead>
+          <tbody id="decisions"></tbody>
+        </table>
+        <div class="subhead">Inbox</div>
+        <table>
+          <thead><tr><th>Operation</th><th>Outcome</th><th>Expected</th><th>Version</th><th>First message</th></tr></thead>
+          <tbody id="inbox"></tbody>
+        </table>
+        <div id="outboxSection" hidden>
+          <div class="subhead">Outbox</div>
+          <table>
+            <thead><tr><th>Operation</th><th>Status</th><th>Attempts</th><th>Label</th></tr></thead>
+            <tbody id="outbox"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="labelsCard">
+      <h2>Labels at the carrier <span class="muted">what the outside world holds</span></h2>
+      <div id="labelsEmpty" class="empty">No labels.</div>
+      <div id="labelsBanner" class="banner" hidden></div>
+      <ul id="labels" class="labels"></ul>
+    </section>
+
+    <section class="card wide" id="recoveryCard" hidden>
+      <h2>Recovery <span class="muted">reconcile, plan, repair</span></h2>
+      <div id="verdict" class="empty">Not reconciled yet.</div>
+      <ul id="findings" class="findings"></ul>
+      <div id="planSection" hidden>
+        <div class="subhead">Plan <span id="planId"></span></div>
+        <ul id="planSteps" class="findings"></ul>
+      </div>
+      <div class="subhead">Repair records</div>
+      <table>
+        <thead><tr><th>Repair</th><th>Status</th><th>Expected version</th><th>Version after</th><th>Released</th><th>Cancelled</th></tr></thead>
+        <tbody id="repairs"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <section class="card">
+    <h2>Live log <span class="muted">operator, Function, relay, reconciler and carrier</span></h2>
+    <div id="log" class="log" role="log"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

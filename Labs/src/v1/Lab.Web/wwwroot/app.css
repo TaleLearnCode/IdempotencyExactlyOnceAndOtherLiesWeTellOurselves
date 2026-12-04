@@ -1,0 +1,59 @@
+:root {
+  --bg: #0f1419; --panel: #171e26; --line: #2a3441; --text: #e6edf3; --muted: #8b98a7;
+  --ok: #3fb950; --warn: #d29922; --bad: #f85149; --info: #58a6ff; --accent: #2f81f7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 24px 40px; background: var(--bg); color: var(--text);
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+code, kbd, .log { font-family: Consolas, "Cascadia Mono", monospace; }
+h1 { margin: 0 0 2px; font-size: 22px; }
+h2 { margin: 0 0 12px; font-size: 15px; }
+.muted { color: var(--muted); font-weight: 400; font-size: 13px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.pill.up { color: var(--ok); border-color: var(--ok); }
+.pill.down { color: var(--bad); border-color: var(--bad); }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0; }
+button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
+button.secondary { background: #30363d; }
+button.danger { background: #8e3b36; }
+button:disabled { opacity: .5; cursor: default; }
+kbd { background: rgba(255,255,255,.15); border-radius: 4px; padding: 0 5px; margin-right: 4px; font-size: 12px; }
+.toast { color: var(--muted); font-size: 13px; }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.empty { color: var(--muted); }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 12px; }
+.facts dt { color: var(--muted); font-size: 12px; }
+.facts dd { margin: 0; font-size: 16px; }
+.facts dd.big { font-size: 28px; font-weight: 600; }
+.facts dd.bad { color: var(--bad); }
+.facts dd.good { color: var(--ok); }
+.banner { margin: 0 0 12px; padding: 8px 12px; border-radius: 6px; background: rgba(248,81,73,.14); border: 1px solid var(--bad); color: #ffb4ae; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); font-size: 13px; }
+th { color: var(--muted); font-weight: 400; }
+.labels { list-style: none; margin: 0; padding: 0; }
+.labels li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; font-family: Consolas, monospace; }
+.labels li .id { font-size: 18px; font-weight: 600; color: var(--info); margin-right: 10px; }
+.log { max-height: 340px; overflow-y: auto; background: #0b0f14; border-radius: 6px; padding: 10px; font-size: 12.5px; }
+.log div { white-space: pre-wrap; padding: 1px 0; }
+.log .t { color: var(--muted); margin-right: 8px; }
+.log .src { display: inline-block; width: 74px; color: var(--muted); }
+.log .info { color: var(--text); } .log .ok { color: var(--ok); } .log .warn { color: var(--warn); } .log .error { color: var(--bad); }
+.toolbar button[title] { position: relative; }
+.facts.five { grid-template-columns: repeat(5, 1fr); }
+.wide { grid-column: 1 / -1; }
+.tag { display: inline-block; padding: 0 7px; border-radius: 4px; font-size: 12px; font-family: Consolas, monospace; border: 1px solid var(--line); }
+.tag.ACCEPTED, .tag.Published, .tag.Completed, .tag.Active, .tag.CONSISTENT { color: var(--ok); border-color: var(--ok); }
+.tag.DUPLICATE, .tag.Replayed { color: var(--info); border-color: var(--info); }
+.tag.REJECTED_STALE, .tag.Pending, .tag.Committed, .tag.Cancelled { color: var(--warn); border-color: var(--warn); }
+.tag.MISMATCH { color: var(--bad); border-color: var(--bad); }
+.labels li.cancelled { opacity: .55; text-decoration: line-through; }
+.labels li .meta { color: var(--muted); font-size: 12px; }
+.banner.good { background: rgba(63,185,80,.12); border-color: var(--ok); color: #aff5b4; }
+.findings { margin: 0 0 12px; padding-left: 18px; }
+.findings li { margin-bottom: 4px; }
+.subhead { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 6px; }

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../../README.md" />
+    <File Path="../../EMULATORS.md" />
+    <File Path="../../Lab0-Prerequisites/README.md" />
+    <File Path="../../Start-Lab.ps1" />
+  </Folder>
+  <Project Path="Lab.Shared/Lab.Shared.csproj" />
+  <Project Path="Lab.Functions/Lab.Functions.csproj" />
+  <Project Path="Lab.Carrier/Lab.Carrier.csproj" />
+  <Project Path="Lab.Web/Lab.Web.csproj" />
+</Solution>

@@ -1,0 +1,81 @@
+diff --git start/Lab.Functions/OrderDecider.cs solution/Lab.Functions/OrderDecider.cs
+--- start/Lab.Functions/OrderDecider.cs
++++ solution/Lab.Functions/OrderDecider.cs
+@@ -46,24 +46,45 @@ public sealed class OrderDecider(CosmosClient cosmos)
+             var order = read.Resource;
+             var versionBefore = order.Version;
+ 
+-            // TODO Lab 2.1: Has this operation already been decided? Look for its inbox record.
+-            //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 2
++            if (await TryReadInboxAsync(container, command.OperationId, partitionKey, cancellationToken) is not null)
++            {
++                await container.CreateItemAsync(
++                    Audit(command, Outcomes.Duplicate, messageId, deliveryCount, invocationId, versionBefore, versionBefore),
++                    partitionKey, cancellationToken: cancellationToken);
++                return new Decision(Outcomes.Duplicate, versionBefore, versionBefore, order);
++            }
+ 
+-            // TODO Lab 2.2: Is the order at the version this command expects? If not, the command is stale.
+-            //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 2
+-            var stale = false;
++            var stale = command.ExpectedVersion != versionBefore;
+ 
+             var outcome = stale ? Outcomes.RejectedStale : Outcomes.Accepted;
+             var versionAfter = stale ? versionBefore : versionBefore + 1;
+ 
+-            // TODO Lab 2.3: Commit the decision atomically: order (guarded by its ETag) + inbox record + audit, in one batch.
+-            //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 2
+-            // The naive write from v0: add to Reserved and save. No inbox record, no version guard, no audit.
+-            order.Reserved += command.Quantity;
+-            order.Version = versionAfter;
+-            order.UpdatedAt = DateTimeOffset.UtcNow;
+-            await container.ReplaceItemAsync(order, order.Id, partitionKey, cancellationToken: cancellationToken);
+-            return new Decision(outcome, versionBefore, versionAfter, order);
++            var batch = container.CreateTransactionalBatch(partitionKey);
++
++            if (!stale)
++            {
++                order.Reserved += command.Quantity;
++                order.Version = versionAfter;
++                order.UpdatedAt = DateTimeOffset.UtcNow;
++                batch.ReplaceItem(order.Id, order, new TransactionalBatchItemRequestOptions { IfMatchEtag = read.ETag });
++            }
++
++            batch.CreateItem(Inbox(command, outcome, messageId, versionBefore, versionAfter));
++            batch.CreateItem(Audit(command, outcome, messageId, deliveryCount, invocationId, versionBefore, versionAfter));
++
++            using var response = await batch.ExecuteAsync(cancellationToken);
++            if (response.IsSuccessStatusCode)
++            {
++                return new Decision(outcome, versionBefore, versionAfter, order);
++            }
++
++            if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.PreconditionFailed)
++            {
++                // Somebody else decided first (the inbox record exists, or the order moved). Re-read and decide again.
++                continue;
++            }
++
++            throw new InvalidOperationException($"The atomic commit failed: {(int)response.StatusCode} {response.ErrorMessage}");
+         }
+ 
+         throw new InvalidOperationException($"Could not reach a decision for {command.OperationId} after {MaxAttempts} attempts.");
+diff --git start/Lab.Functions/ShipOrderFunction.cs solution/Lab.Functions/ShipOrderFunction.cs
+--- start/Lab.Functions/ShipOrderFunction.cs
++++ solution/Lab.Functions/ShipOrderFunction.cs
+@@ -67,14 +67,7 @@ public sealed class ShipOrderFunction(
+         var partitionKey = new PartitionKey(command.OrderId);
+ 
+         // --- Step 1: the decision. ---
+-        // TODO Lab 2.4: Route the command through the OrderDecider instead of reserving directly.
+-        //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 2
+-        // v0 behaviour: reserve directly, with no identity and no guard.
+-        var order = (await container.ReadItemAsync<OrderDocument>(command.OrderId, partitionKey, cancellationToken: cancellationToken)).Resource;
+-        order.Reserved += command.Quantity;
+-        order.UpdatedAt = DateTimeOffset.UtcNow;
+-        await container.ReplaceItemAsync(order, order.Id, partitionKey, cancellationToken: cancellationToken);
+-        var decision = new Decision(Outcomes.Accepted, order.Version, order.Version, order);
++        var decision = await decider.DecideAsync(command, message.MessageId, message.DeliveryCount, context.InvocationId, cancellationToken);
+ 
+         switch (decision.Outcome)
+         {

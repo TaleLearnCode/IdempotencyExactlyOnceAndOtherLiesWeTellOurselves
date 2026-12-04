@@ -1,0 +1,65 @@
+diff --git start/Lab.Web/Reconciler.cs solution/Lab.Web/Reconciler.cs
+--- start/Lab.Web/Reconciler.cs
++++ solution/Lab.Web/Reconciler.cs
+@@ -136,11 +136,9 @@ public sealed class Reconciler(CosmosClient cosmos, HttpClient carrier, EventHub
+         var repairs = await QueryAsync<RepairRecord>("repair");
+         var repairId = $"repair:{LabDefaults.OrderId}:{repairs.Count + 1:000}";
+ 
+-        // TODO Lab 4.1: Work out the repair from the reconcile result: units to release, the label to keep, the labels to cancel.
+-        //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 4
+-        var release = 0;
+-        string? preserve = null;
+-        var cancel = new List<string>();
++        var release = Math.Max(0, Last.Reserved - Last.Requested);
++        var preserve = Last.ActiveLabelIds.FirstOrDefault();
++        var cancel = Last.ActiveLabelIds.Skip(1).ToList();
+ 
+         var steps = new List<PlanStep>();
+         if (preserve is not null)
+@@ -170,15 +168,15 @@ public sealed class Reconciler(CosmosClient cosmos, HttpClient carrier, EventHub
+             $"$ repair --id {plan.RepairId} --expected-version {plan.ExpectedVersion}",
+             versionBefore: plan.ExpectedVersion);
+ 
+-        // TODO Lab 4.2: Has this repair been recorded already? Then this is a retry: report a duplicate, or resume it.
+-        //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 4
++        var existing = await TryReadRepairAsync(plan.RepairId);
++        if (existing is not null) return await DuplicateOrResumeAsync(existing);
+ 
+         var read = await Orders.ReadItemAsync<OrderDocument>(LabDefaults.OrderId, Pk);
+         var order = read.Resource;
+         var before = order.Version;
+ 
+-        // TODO Lab 4.3: Refuse a plan made against an older version of the order: the world has moved since.
+-        //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 4
++        if (order.Version != plan.ExpectedVersion)
++            return await RejectStaleAsync(plan, order.Version);
+ 
+         order.Reserved -= plan.ReleaseUnits;
+         order.Version = before + 1;
+@@ -200,13 +198,20 @@ public sealed class Reconciler(CosmosClient cosmos, HttpClient carrier, EventHub
+             VersionBefore = before, VersionAfter = before + 1
+         };
+ 
+-        // TODO Lab 4.4: Commit the Northstar side atomically: order (guarded by its ETag) + repair record + audit, in one batch.
+-        //   Stuck? From the Labs folder run: .\Get-Hint.ps1 -Lab 4
+-        // The naive repair: subtract and save, with no identity, no guard and no record. Then cancel the labels.
+-        await Orders.ReplaceItemAsync(order, order.Id, Pk);
++        var batch = Orders.CreateTransactionalBatch(Pk)
++            .ReplaceItem(order.Id, order, new TransactionalBatchItemRequestOptions { IfMatchEtag = read.ETag })
++            .CreateItem(record)
++            .CreateItem(audit);
++
++        using var response = await batch.ExecuteAsync();
++        if (!response.IsSuccessStatusCode) return await RepairBatchFailedAsync(response, plan, before);
++
+         hub.Log("reconciler", "warn", "repair-committed",
+-            $"REPAIRED   order v{before} to v{order.Version}, reserved {order.Reserved + plan.ReleaseUnits} to {order.Reserved} (no repair record).");
+-        await CancelLabelsAsync(plan.RepairId, plan.CancelLabelIds, order.Version);
++            $"COMMITTED  {plan.RepairId}: order v{before} to v{before + 1}, reserved {order.Reserved + plan.ReleaseUnits} to {order.Reserved}. " +
++            "One transaction: order + repair record + audit.",
++            versionBefore: before, versionAfter: before + 1);
++
++        await CompleteCarrierSideAsync(record);
+         return new RepairOutcome("Completed", "Repair completed.");
+     }
+ 
